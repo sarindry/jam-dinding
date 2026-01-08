@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Jam Dinding Moden</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background: radial-gradient(circle, #2c3e50 0%, #000000 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Bekas Jam */
+        .clock {
+            width: 350px;
+            height: 350px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 15px solid #333;
+            box-shadow: 0 0 50px rgba(0,0,0,0.5), inset 0 0 20px rgba(0,0,0,0.2);
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Penunjuk Angka */
+        .number {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transform: rotate(var(--rotation));
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #333;
+            padding: 15px;
+        }
+        .number span {
+            display: inline-block;
+            transform: rotate(calc(-1 * var(--rotation)));
+        }
+
+        /* Jarum Jam */
+        .hand {
+            position: absolute;
+            bottom: 50%;
+            left: 50%;
+            transform-origin: bottom;
+            border-top-left-radius: 10px;
+            border-top-right-radius: 10px;
+            z-index: 10;
+            transform: translateX(-50%) rotate(0deg);
+            transition: transform 0.05s cubic-bezier(0.4, 2.3, 0.3, 1);
+        }
+
+        .hand.hour {
+            width: 8px;
+            height: 25%;
+            background-color: #333;
+        }
+
+        .hand.minute {
+            width: 6px;
+            height: 35%;
+            background-color: #666;
+        }
+
+        .hand.second {
+            width: 3px;
+            height: 40%;
+            background-color: #e74c3c;
+            z-index: 11;
+        }
+
+        /* Titik Tengah */
+        .clock::after {
+            content: '';
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background: #333;
+            border-radius: 50%;
+            z-index: 12;
+        }
+
+        /* Paparan Digital */
+        .digital-display {
+            margin-top: 30px;
+            font-size: 2rem;
+            font-weight: 200;
+            letter-spacing: 2px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            border-radius: 10px;
+            backdrop-filter: blur(5px);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="flex flex-col items-center">
+        <h1 class="mb-8 text-2xl font-light tracking-widest uppercase">Masa Sekarang</h1>
+        
+        <div class="clock">
+            <!-- Jarum-jarum -->
+            <div class="hand hour" id="hour-hand"></div>
+            <div class="hand minute" id="minute-hand"></div>
+            <div class="hand second" id="second-hand"></div>
+
+            <!-- Nombor Jam -->
+            <div class="number" style="--rotation: 30deg;"><span>1</span></div>
+            <div class="number" style="--rotation: 60deg;"><span>2</span></div>
+            <div class="number" style="--rotation: 90deg;"><span>3</span></div>
+            <div class="number" style="--rotation: 120deg;"><span>4</span></div>
+            <div class="number" style="--rotation: 150deg;"><span>5</span></div>
+            <div class="number" style="--rotation: 180deg;"><span>6</span></div>
+            <div class="number" style="--rotation: 210deg;"><span>7</span></div>
+            <div class="number" style="--rotation: 240deg;"><span>8</span></div>
+            <div class="number" style="--rotation: 270deg;"><span>9</span></div>
+            <div class="number" style="--rotation: 300deg;"><span>10</span></div>
+            <div class="number" style="--rotation: 330deg;"><span>11</span></div>
+            <div class="number" style="--rotation: 0deg;"><span>12</span></div>
+        </div>
+
+        <div class="digital-display" id="digital-clock">00:00:00</div>
+        <p class="mt-4 text-gray-400 italic" id="date-display"></p>
+    </div>
+
+    <script>
+        const hourHand = document.getElementById('hour-hand');
+        const minuteHand = document.getElementById('minute-hand');
+        const secondHand = document.getElementById('second-hand');
+        const digitalClock = document.getElementById('digital-clock');
+        const dateDisplay = document.getElementById('date-display');
+
+        function setClock() {
+            const currentDate = new Date();
+            const secondsRatio = currentDate.getSeconds() / 60;
+            const minutesRatio = (secondsRatio + currentDate.getMinutes()) / 60;
+            const hoursRatio = (minutesRatio + currentDate.getHours()) / 12;
+
+            setRotation(secondHand, secondsRatio);
+            setRotation(minuteHand, minutesRatio);
+            setRotation(hourHand, hoursRatio);
+
+            // Kemaskini Jam Digital
+            const hrs = String(currentDate.getHours()).padStart(2, '0');
+            const mins = String(currentDate.getMinutes()).padStart(2, '0');
+            const secs = String(currentDate.getSeconds()).padStart(2, '0');
+            digitalClock.innerText = `${hrs}:${mins}:${secs}`;
+
+            // Kemaskini Tarikh
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            dateDisplay.innerText = currentDate.toLocaleDateString('ms-MY', options);
+        }
+
+        function setRotation(element, rotationRatio) {
+            element.style.setProperty('transform', `translateX(-50%) rotate(${rotationRatio * 360}deg)`);
+        }
+
+        // Jalankan fungsi setiap saat
+        setInterval(setClock, 1000);
+        setClock();
+    </script>
+</body>
+</html>
